@@ -1,0 +1,558 @@
+-> stack using array
+
+------Stack-----------
+stack is a LIFO data structure
+LIFO =  last in first out
+stack is used in clip board(copy and paste in order)
+stack is undo , redo option
+static stack operations are : 
+                                     push
+                                     pop
+                                     peek
+                                    isempty
+                                     isfull
+stack design methods :
+code...
+      constructor
+      ensureCapacity - dynamic 
+      size
+      getCapacity
+     push
+     peek
+     pop
+capacity formula = ( capacity * 2 ) + 1
+               -----------
+static stack implementation:
+class StaticStack {
+    private int[] stack;
+    private int top;
+    private int capacity;
+    // Constructor
+    public StaticStack(int size) {
+        capacity = size;
+        stack = new int[capacity];
+        top = -1;
+    }
+    // Push operation
+    public void push(int value) {
+        if (isFull()) {
+            System.out.println("Stack Overflow");
+            return;
+        }
+
+        stack[++top] = value;
+    }
+    // Pop operation
+    public int pop() {
+        if (isEmpty()) {
+            System.out.println("Stack Underflow");
+            return -1;
+        }
+        return stack[top--];
+    }
+    // Peek operation
+    public int peek() {
+        if (isEmpty()) {
+            System.out.println("Stack is Empty");
+            return -1;
+        }
+        return stack[top];
+    }
+    // Check if stack is full
+    public boolean isFull() {
+        return top == capacity - 1;
+    }
+    // Check if stack is empty
+    public boolean isEmpty() {
+        return top == -1;
+    }
+    // Display stack
+    public void display() {
+        if (isEmpty()) {
+            System.out.println("Stack is Empty");
+            return;
+        }
+
+        System.out.print("Stack: ");
+        for (int i = top; i >= 0; i--) {
+            System.out.print(stack[i] + " ");
+        }
+        System.out.println();
+    }
+    // Main method
+    public static void main(String[] args) {
+
+        StaticStack s = new StaticStack(3);
+
+        s.push(10);
+        s.push(20);
+        s.push(30);
+
+        s.display();
+
+        System.out.println("Top Element: " + s.peek());
+
+        System.out.println("Popped: " + s.pop());
+
+        s.display();
+
+        s.push(40);
+
+        s.display();
+
+        s.push(50); // Overflow
+    }
+} op:
+Stack: 30 20 10 
+Top Element: 30
+Popped: 30
+Stack: 20 10 
+Stack: 40 20 10 
+Stack Overflow
+--
+Q) super arena survival count -- gradious problem in stack
+-------------------------------
+infix to postfix :-
+algorithm:
+1.Create an empty stack for operators and an empty output string.
+2.Scan the infix expression from left to right.
+   For each symbol:
+   If it is an operand (A-Z, a-z, 0-9):
+   Add it directly to the postfix expression.
+   If it is '(':
+   Push it onto the stack.
+   If it is ')':
+   Pop and append operators until '(' is found.
+   Pop '(' and discard it.
+3. If it is an operator (+, -, *, /, %, ^):
+While the stack is not empty and the top of the stack has higher precedence (or equal precedence for left-associative operators), pop the operator from the stack and append it to the postfix expression.
+4.Push the current operator onto the stack.
+5.After scanning the entire expression, pop all remaining operators from the stack and append them to the postfix expression.
+6.The resulting expression is the postfix expression.
+---------------------------
+Q) s=(A*B)+C ^ (D % E)   stack=( , *,) append all , then stack=+, ^,(,%,)append () then all
+op=AB*CDE%+^
+Q) s=a+b*(c%d-e)^(f+g*h)-i;
+stack=[+*^
+op=abcd%e-fgh*+^i-*+
+------ code -----
+import java.util.*;
+
+public class InfixToPostfix {
+    
+    public static int rank(char op){
+        if(op=='^') 
+            return 3;
+        else if(op=='*' || op=='/' || op=='%')
+            return 2;
+        
+        else if(op=='+' || op=='-')
+            return 1;
+        else
+            return -1;
+    }
+    
+    public static String isInfixToPostfix(String s){
+        Stack<Character> stack=new Stack<>();
+        StringBuilder post=new StringBuilder();
+        for(Character ch: s.toCharArray()){
+            if(Character.isLetterOrDigit(ch)){
+                post.append(ch);
+            }
+            else if(ch=='('){
+                stack.push(ch);
+            }
+            else if(ch==')'){
+                while(!stack.isEmpty() && stack.peek()!='('){
+                   post.append(stack.pop());
+                }
+                stack.pop();
+            }
+            else{
+                while(!stack.isEmpty() 
+                    && stack.peek()!='(' 
+                    && rank(stack.peek())>=rank(ch)){
+                        post.append(stack.pop());
+                                        }
+                stack.push(ch);
+            }
+        }
+            while(!stack.isEmpty()){
+                post.append(stack.pop());
+            }
+        
+            return post.toString();
+        
+    }
+    
+    public static void main(String[] args) {
+        String str="A+(B*C-(D/E^F)*G)*H";
+        System.out.println(isInfixToPostfix(str));
+    }
+
+}
+------------------
+1.
+2.
+3.
+4.
+5.postfix evaluation
+6.rohans chocolate stack
+7.scoreboard choas at the championship game
+8.superhero arena survival count
+9.daily temperatures
+----------------
+infix to prefix
+->reverse the given infix expression
+->change the parenthes is of reversed expression
+->convert reversed expression into postfix
+->after convert it,reverse the post fix
+ex:(a+b)*(c/d)^f
+step1:f^)d/c(*)b+a(
+step2:f^(d/c)*(b+a)
+step3:fdc/^ba+*
+step4:*+ab^/cdf
+---- code--
+import java.util.Stack;
+
+public class InfixToPrefix {
+     public static int rank(char op){
+        if(op=='^') 
+            return 3;
+        else if(op=='*' || op=='/' || op=='%')
+            return 2;
+        
+        else if(op=='+' || op=='-')
+            return 1;
+        else
+            return -1;
+    }
+    
+    public static String isInfixToPostfix(String s){
+        Stack<Character> stack=new Stack<>();
+        StringBuilder post=new StringBuilder();
+        for(Character ch: s.toCharArray()){
+            if(Character.isLetterOrDigit(ch)){
+                post.append(ch);
+            }
+            else if(ch=='('){
+                stack.push(ch);
+            }
+            else if(ch==')'){
+                while(!stack.isEmpty() && stack.peek()!='('){
+                   post.append(stack.pop());
+                }
+                stack.pop();
+            }
+            else{
+                while(!stack.isEmpty() 
+                    && stack.peek()!='(' 
+                    && rank(stack.peek())>=rank(ch)){
+                        post.append(stack.pop());
+                                        }
+                stack.push(ch);
+            }
+        }
+            while(!stack.isEmpty()){
+                post.append(stack.pop());
+            }
+        
+            return post.toString();
+        
+    }
+    public static String isInfixToPrefix(String s){
+        StringBuilder sb=new StringBuilder(s).reverse();
+        for(int i=0;i<sb.length();i++){
+            if(sb.charAt(i)=='(')
+                sb.setCharAt(i, ')');
+            else if(sb.charAt(i)==')')
+                sb.setCharAt(i, '(');
+        }
+        String postfix=isInfixToPostfix(sb.toString());
+        return new StringBuilder(postfix).reverse().toString();
+    }
+    public static void main(String[] args) {
+        String str="A+(B*C-(D/E^F)*G)*H";
+        System.out.println(isInfixToPrefix(str));
+    }
+}
+--------------------
+postfix evaluation
+algorithm:
+1.get the string as a postfix expression
+2.create a empty stack
+3.traversing the string to convert as a character array
+4.check if it operand or digit 
+   operand,digit append in to string
+   operator,parenthesis append into stack
+5. if u r visiting an operator then make pop as 2 times
+6. evaluate the exp using switch case
+7. if '-':second pop  - first pop
+8. push final answer to stack 
+9. return the peek element as final answer
+----- code ----- 
+
+import java.util.*;
+public class PostfixEvaluation {
+    public static void main(String[] args) {
+        String str="59*2/4*";
+        int postfix=isPostfixEval(str);
+        System.out.println(postfix);
+    }
+
+    public static int isPostfixEval(String s){
+        Stack<Integer> stack=new Stack<>();
+        for(Character ch: s.toCharArray()){
+            if(Character.isDigit(ch)){
+                stack.push(Integer.parseInt(ch+""));
+
+        }
+        else{
+            int firstPop=stack.pop();
+            int secondPop=stack.pop();
+            int ans=0;
+            switch(ch){
+                case '+':
+                    ans=secondPop+firstPop;
+                    break;
+                case '-':
+                    ans=secondPop-firstPop;
+                    break;
+                case '*':
+                    ans=secondPop*firstPop;
+                    break;
+                case '/':
+                    ans=secondPop/firstPop;
+                    break;
+                case '%':
+                    ans=secondPop%firstPop;
+                    break;
+                default:
+                    break;
+            }
+            stack.push(ans);
+        }
+    }
+        return stack.peek();
+
+    }
+    }
+op:88
+-------------------
+daily temp- when it will be warmer (gradious) in leetcode is 739,402
+-----------
+Prefix Evaluation
+algorithm:
+
+--code--
+
+--
+superhero arena survival count  leetcode question types
+901. Online Stock Span — uses a monotonic stack to keep track of previous greater elements.
+735. Asteroid Collision — elements eliminate previous elements using a stack.
+1944. Number of Visible People in a Queue — monotonic stack with removal of weaker elements.
+496. Next Greater Element I — monotonic stack pattern.
+......................................................
+🟢 Beginner (Must Do)
+LeetCode
+Problem
+Difficulty
+20 ...................done
+Valid Parentheses
+Easy
+
+1047..............done
+Remove All Adjacent Duplicates In String
+Easy
+
+682.................done
+Baseball Game
+Easy
+
+844            .....done
+Backspace String Compare
+Easy
+{ approach: 
+1.take two stacks 
+2. if (stack is empty and ch=='#' ) pop it 
+3. else if (ch!=#)  push it
+4. do the step 2 , 3 for second stack string 
+5. then compare it 
+6. if equal then true otherwise false
+}
+
+232
+Implement Queue using Stacks
+Easy
+
+225
+Implement Stack using Queues
+Easy
+
+🟡 Intermediate (Very Important)
+LeetCode
+Problem
+Difficulty
+
+394................done
+Decode String
+Medium
+
+71
+Simplify Path
+Medium
+
+150
+Evaluate Reverse Polish Notation
+Medium
+
+735
+Asteroid Collision
+Medium
+
+155
+Min Stack
+Medium
+
+227
+Basic Calculator II
+Medium
+
+1249
+Minimum Remove to Make Valid Parentheses
+Medium
+
+856
+Score of Parentheses
+Medium
+
+921
+Minimum Add to Make Parentheses Valid
+Medium
+
+946
+Validate Stack Sequences
+Medium
+
+1209
+Remove All Adjacent Duplicates in String II
+Medium
+
+2390
+Removing Stars From a String
+Medium
+
+🔥 Monotonic Stack (Extremely Important)
+These are asked very frequently in product companies.
+LeetCode
+Problem
+Difficulty
+496
+Next Greater Element I
+Easy
+503
+Next Greater Element II
+Medium
+739
+Daily Temperatures
+Medium
+901
+Online Stock Span
+Medium
+84
+Largest Rectangle in Histogram
+Hard
+85
+Maximal Rectangle
+Hard
+42
+Trapping Rain Water
+Hard
+907
+Sum of Subarray Minimums
+Medium
+2104
+Sum of Subarray Ranges
+Medium
+2281
+Sum of Total Strength of Wizards
+Hard
+
+🔴 Advanced Stack
+LeetCode
+Problem
+Difficulty
+402
+Remove K Digits
+Medium
+316
+Remove Duplicate Letters
+Medium
+1081
+Smallest Subsequence of Distinct Characters
+Medium
+456
+132 Pattern
+Medium
+224
+Basic Calculator
+Hard
+772
+Basic Calculator III
+Hard
+32
+Longest Valid Parentheses
+Hard
+
+⭐ Stack + String
+394 – Decode String
+1047 – Remove Adjacent Duplicates
+1209 – Remove Adjacent Duplicates II
+2390 – Removing Stars From a String
+71 – Simplify Path
+1249 – Minimum Remove to Make Valid Parentheses
+
+⭐ Stack + Array
+496 – Next Greater Element I
+503 – Next Greater Element II
+739 – Daily Temperatures
+901 – Stock Span
+735 – Asteroid Collision
+946 – Validate Stack Sequences
+
+⭐ Hard (Frequently Asked)
+42 – Trapping Rain Water
+84 – Largest Rectangle in Histogram
+85 – Maximal Rectangle
+32 – Longest Valid Parentheses
+224 – Basic Calculator
+
+📌 Top 20 Stack Problems for SDE Interviews
+20 – Valid Parentheses
+155 – Min Stack
+394 – Decode String
+150 – Evaluate Reverse Polish Notation
+71 – Simplify Path
+402 – Remove K Digits
+496 – Next Greater Element I
+503 – Next Greater Element II
+739 – Daily Temperatures
+901 – Online Stock Span
+42 – Trapping Rain Water
+84 – Largest Rectangle in Histogram
+907 – Sum of Subarray Minimums
+456 – 132 Pattern
+316 – Remove Duplicate Letters
+1209 – Remove All Adjacent Duplicates II
+735 – Asteroid Collision
+946 – Validate Stack Sequences
+32 – Longest Valid Parentheses
+224 – Basic Calculator
+Suggested order
+Finish all Easy problems first.
+Learn the basic stack pattern (push, pop, peek).
+Practice monotonic stack problems.
+Solve calculator/expression problems.
+Finish with the Hard problems.
+Mastering these problems will give you strong coverage of the stack patterns commonly tested in SDE interviews.
+
