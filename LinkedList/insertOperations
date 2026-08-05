@@ -1,0 +1,65 @@
+class Main{
+    public static void main(String[] args){
+        SingleLinkedList s=new SingleLinkedList();
+        s.insertAtBegin(10);
+        s.insertAtBegin(20);
+        s.insertAtEnd(30);
+        s.insertAtEnd(40);
+        s.insertAtPos(50,2);
+        s.display();
+    }
+}
+class Node{
+    Node next;
+    int data;
+   public Node(int val){
+       this.data=val;
+       this.next=next;
+    }
+}
+class SingleLinkedList{
+    Node head;
+    // insert at begin
+    void insertAtBegin(int data){
+        Node newnode=new Node(data);
+        newnode.next=head;
+        head=newnode;
+    }
+    //InsertAtEnd
+    void insertAtEnd(int data){
+        Node newnode=new Node(data);
+        Node temp=head;
+        if(head==null){
+            head=newnode;
+        }
+        while(temp.next!=null){
+            temp=temp.next;
+        }
+        temp.next=newnode;
+        
+    }
+    //insert at position
+    void insertAtPos(int data,int x){
+        Node newnode =new  Node(data);
+        if(x==1){
+            insertAtBegin(data);
+            return;
+        }
+        Node temp=head;
+       for(int i=0; i<x-1 && temp.next!=null ; i++){
+           temp=temp.next;
+       }
+       newnode.next=temp.next;
+       temp.next=newnode;
+        
+    }
+    void display(){
+        Node temp=head;
+        while(temp!=null){
+            System.out.print(temp.data+"->");
+            temp=temp.next;
+        }
+        System.out.print("null");
+    }
+}
+op:20->10->50->30->40->null
